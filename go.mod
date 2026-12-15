@@ -8,7 +8,7 @@ require (
 	github.com/stretchr/testify v1.12.1
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/image v0.48.0
-	golang.org/x/text v0.44.0
+	golang.org/x/text v0.45.0
 )
 
 require (
