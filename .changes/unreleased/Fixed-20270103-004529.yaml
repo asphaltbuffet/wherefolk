@@ -1,0 +1,5 @@
+kind: Fixed
+body: Report the Household with a missing ID when loading the Directory so it can be repaired before export.
+time: 2027-01-03T00:45:29.688469+08:00
+custom:
+    Issue: '#27'

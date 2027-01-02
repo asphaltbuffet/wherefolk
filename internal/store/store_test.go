@@ -185,6 +185,11 @@ func TestLoadRejectsBadDocuments(t *testing.T) {
 			wantErr: rolo.ErrUnknownParent,
 		},
 		{
+			name:    "household without an id",
+			content: `{"schema": 1, "households": [{"adults": [{"id": "p_a", "given": "A", "birth": "1950"}]}]}`,
+			wantErr: rolo.ErrMissingID,
+		},
+		{
 			name:    "duplicate household ids",
 			content: `{"schema": 1, "households": [{"id": "h_a", "adults": [{"id": "p_a", "given": "A", "birth": "1950"}]}, {"id": "h_a", "adults": [{"id": "p_b", "given": "B", "birth": "1950"}]}]}`,
 			wantErr: rolo.ErrDuplicateID,

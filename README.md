@@ -52,9 +52,10 @@ Then visit <http://127.0.0.1:8099/status>.
 ## Data
 
 A document is a JSON object with a `schema` version and a flat `households` array — **not** a nested
-tree. Each Household carries its own `id` and an optional `parent`; the hierarchy is rebuilt from
-those links at load time. [`testdata/directory.json`](testdata/directory.json) is the canonical
-example.
+tree. Each Household needs a unique, non-empty `id` and may have a `parent`. The hierarchy is
+rebuilt from those links at load time. If an ID is missing, the load error points to the
+Household by its zero-based index in `households`.
+[`testdata/directory.json`](testdata/directory.json) is the canonical example.
 
 ## Development
 

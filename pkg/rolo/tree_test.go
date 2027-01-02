@@ -171,6 +171,7 @@ func TestBuildTreeRejectsMalformedData(t *testing.T) {
 		name       string
 		households []rolo.Household
 		wantErr    error
+		checkFunc  func(*testing.T, error)
 	}{
 		{
 			name: "parent that does not exist",
@@ -178,6 +179,18 @@ func TestBuildTreeRejectsMalformedData(t *testing.T) {
 				{ID: "h_dave", Parent: "h_ghost", Adults: []rolo.Person{adult("Dave")}},
 			},
 			wantErr: rolo.ErrUnknownParent,
+		},
+		{
+			name: "empty household id",
+			households: []rolo.Household{
+				{ID: "h_dave", Adults: []rolo.Person{adult("Dave")}},
+				{ID: "", Adults: []rolo.Person{adult("Diane")}},
+			},
+			wantErr: rolo.ErrMissingID,
+			checkFunc: func(t *testing.T, err error) {
+				t.Helper()
+				assert.ErrorContains(t, err, "households[1]")
+			},
 		},
 		{
 			name: "duplicate household id",
@@ -229,8 +242,10 @@ func TestBuildTreeRejectsMalformedData(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			_, err := rolo.BuildTree(tt.households)
-			require.Error(t, err)
-			assert.ErrorIs(t, err, tt.wantErr)
+			require.ErrorIs(t, err, tt.wantErr)
+			if tt.checkFunc != nil {
+				tt.checkFunc(t, err)
+			}
 		})
 	}
 }

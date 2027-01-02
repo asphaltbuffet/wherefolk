@@ -13,6 +13,8 @@ const PathSeparator = " › "
 var (
 	// ErrUnknownParent means a Household names a parent that is not in the document.
 	ErrUnknownParent = errors.New("unknown parent household")
+	// ErrMissingID means a Household has no ID to identify it in the tree or Directory.
+	ErrMissingID = errors.New("household has no id")
 	// ErrDuplicateID means an ID appears twice in the document — either two
 	// Households sharing a HouseholdID, or a PersonID appearing in more than
 	// one place. IDs are identities, so a collision makes the document
@@ -77,14 +79,18 @@ func BuildTree(households []Household) (*Tree, error) {
 	return t, nil
 }
 
-// index records every Household by ID, rejecting a document that reuses one.
+// index records every Household by ID, rejecting missing or repeated IDs.
 //
 // A Person belongs to exactly one Household, so a PersonID may appear only once
 // across the whole document — whether as an adult or as a Dependent.
 func (t *Tree) index(households []Household) error {
 	seenPersonIDs := make(map[PersonID]bool)
 
-	for _, h := range households {
+	for i, h := range households {
+		if h.ID == "" {
+			return fmt.Errorf("%w: households[%d]", ErrMissingID, i)
+		}
+
 		if _, dup := t.byID[h.ID]; dup {
 			return fmt.Errorf("%w: household %s appears more than once", ErrDuplicateID, h.ID)
 		}
